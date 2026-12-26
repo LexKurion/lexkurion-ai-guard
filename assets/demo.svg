@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-label="LexKurion AI Guard VS Code extension demo">
+  <style>
+    .bg { fill: #0f172a; }
+    .bar { fill: #1e293b; }
+    .txt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #e2e8f0; }
+    .muted { fill: #94a3b8; }
+    .green { fill: #34d399; }
+    .sky { fill: #38bdf8; }
+    .red { fill: #f87171; }
+    .grow { transform-origin: left center; animation: g 6s 0.8s infinite; }
+    @keyframes g { 0%, 10% { transform: scaleX(0); } 28%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  </style>
+  <rect class="bg" width="820" height="320" rx="14" stroke="#334155" stroke-width="1.5"/>
+  <rect class="bar" width="820" height="38" rx="14"/>
+  <rect class="bar" y="24" width="820" height="14"/>
+  <circle cx="22" cy="19" r="5.5" fill="#f87171"/>
+  <circle cx="40" cy="19" r="5.5" fill="#fbbf24"/>
+  <circle cx="58" cy="19" r="5.5" fill="#34d399"/>
+  <text x="410" y="24" text-anchor="middle" class="txt muted">VS Code &amp; Cursor — LexKurion AI Guard</text>
+
+  <text x="26" y="72" class="txt sky">Live Diagnostics (Problems panel — values always redacted)</text>
+  <text x="26" y="100" class="txt red">✖</text>
+  <text x="48" y="100" class="txt">.env:4  [environment-secret] Hardcoded environment secret (value redacted)</text>
+  <text x="26" y="124" class="txt red">✖</text>
+  <text x="48" y="124" class="txt">prompts/agent.md:18  [api-key] API key or bearer token (value redacted)</text>
+
+  <line x1="26" y1="150" x2="794" y2="150" stroke="#334155"/>
+  <text x="26" y="178" class="txt sky">MCP Token-Tax Audit Webview</text>
+
+  <text x="26" y="210" class="txt">github</text>
+  <rect x="148" y="198" width="320" height="14" rx="7" fill="#1e293b"/>
+  <rect x="148" y="198" width="310" height="14" rx="7" fill="#38bdf8" class="grow"/>
+  <text x="484" y="210" class="txt">~4,230 tok</text>
+  <text x="588" y="210" class="txt red">env: GITHUB_TOKEN</text>
+
+  <text x="26" y="242" class="txt">playwright</text>
+  <rect x="148" y="230" width="320" height="14" rx="7" fill="#1e293b"/>
+  <rect x="148" y="230" width="236" height="14" rx="7" fill="#818cf8" class="grow"/>
+  <text x="484" y="242" class="txt">~3,240 tok</text>
+  <text x="588" y="242" class="txt green">clean</text>
+
+  <text x="26" y="274" class="txt">lexkurionai</text>
+  <rect x="148" y="262" width="320" height="14" rx="7" fill="#1e293b"/>
+  <rect x="148" y="262" width="76" height="14" rx="7" fill="#34d399" class="grow"/>
+  <text x="484" y="274" class="txt">~980 tok</text>
+  <text x="588" y="274" class="txt green">clean</text>
+
+  <text x="26" y="304" class="txt muted">code --install-extension lexkurion.lexkurion-ai-guard · 0 runtime deps · MIT</text>
+</svg>
