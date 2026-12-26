@@ -1,0 +1,89 @@
+{
+  "name": "lexkurion-ai-guard",
+  "displayName": "LexKurion AI Guard",
+  "description": "Zero-dependency live prompt/secret leak diagnostics and MCP token-tax audits for VS Code & Cursor.",
+  "version": "0.1.0",
+  "publisher": "lexkurion",
+  "license": "MIT",
+  "icon": "assets/icon.png",
+  "homepage": "https://lexkurion.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LexKurion/lexkurion-ai-guard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LexKurion/lexkurion-ai-guard/issues"
+  },
+  "categories": [
+    "Security",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "mcp",
+    "ai",
+    "security",
+    "secret-scanner",
+    "prompt-leak",
+    "cursor",
+    "claude",
+    "lexkurion"
+  ],
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "lexkurionAiGuard.scanWorkspace",
+        "title": "LexKurion AI Guard: Scan Workspace for Leaks"
+      },
+      {
+        "command": "lexkurionAiGuard.auditMcp",
+        "title": "LexKurion AI Guard: Audit MCP Token Tax & Secrets"
+      },
+      {
+        "command": "lexkurionAiGuard.openPrivLab",
+        "title": "LexKurion AI Guard: Open PrivLab (Zero-Server Workbench)"
+      }
+    ],
+    "configuration": {
+      "title": "LexKurion AI Guard",
+      "properties": {
+        "lexkurionAiGuard.enableLiveDiagnostics": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show live redacted leak diagnostics on open, edit, and save for high-signal prompt/config/env files."
+        },
+        "lexkurionAiGuard.includePii": {
+          "type": "boolean",
+          "default": false,
+          "description": "Flag email addresses as medium-severity PII leaks during scans."
+        },
+        "lexkurionAiGuard.maxFileSizeKb": {
+          "type": "number",
+          "default": 512,
+          "minimum": 16,
+          "maximum": 4096,
+          "description": "Skip files larger than this threshold (KB) during live and workspace scans."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "package": "npm run build && npx @vscode/vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.7.2"
+  }
+}
