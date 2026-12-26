@@ -1,9 +1,12 @@
 # LexKurion AI Guard
 
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/lexkurion.lexkurion-ai-guard?label=VS%20Code%20Marketplace&color=0284c7)](https://marketplace.visualstudio.com/items?itemName=lexkurion.lexkurion-ai-guard)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0284c7.svg)](LICENSE)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/dependencies-0-10b981.svg)](package.json)
 
 Zero-dependency **VS Code**, **Cursor**, and **Open VSX** extension for live redacted prompt/secret leak diagnostics and MCP token-tax audits.
+
+- **Install from VS Code Marketplace:** [marketplace.visualstudio.com/items?itemName=lexkurion.lexkurion-ai-guard](https://marketplace.visualstudio.com/items?itemName=lexkurion.lexkurion-ai-guard) (`code --install-extension lexkurion.lexkurion-ai-guard`)
 
 Part of the **[LexKurion Technology](https://lexkurion.com)** open-source suite (`contact@lexkurion.com`).
 
