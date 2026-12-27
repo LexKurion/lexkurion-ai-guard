@@ -11,6 +11,7 @@ export interface McpAuditReport {
   servers: McpServerAudit[];
   totalEstimatedTokens: number;
   secretKeyCount: number;
+  parseErrors: string[]; // sources that could not be parsed
 }
 
 const SECRET_KEY_RE = /(?:API[_-]?KEY|SECRET|TOKEN|PASSWORD|PRIVATE[_-]?KEY|AUTH|CREDENTIAL|DATABASE_URL)/i;
@@ -52,16 +53,7 @@ function findPlaintextEnvKeys(env: Record<string, unknown> | undefined): string[
   return flagged.sort();
 }
 
-function parseJsonServers(source: string, content: string): McpServerAudit[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(content);
-  } catch {
-    return [];
-  }
-  if (!parsed || typeof parsed !== "object") return [];
-  const obj = parsed as Record<string, unknown>;
-  const map = (obj.mcpServers ?? obj.servers) as Record<string, unknown> | undefined;
+function serversFromMap(source: string, map: unknown): McpServerAudit[] {
   if (!map || typeof map !== "object") return [];
 
   const servers: McpServerAudit[] = [];
@@ -78,6 +70,22 @@ function parseJsonServers(source: string, content: string): McpServerAudit[] {
       estimatedTokens: estimateTokens(`${name} ${cmd}`, args.length, env ? Object.keys(env).length : 0),
       plaintextEnvSecrets: findPlaintextEnvKeys(env),
     });
+  }
+  return servers;
+}
+
+function parseJsonServers(source: string, content: string, activeProjects: string[]): McpServerAudit[] {
+  const parsed: unknown = JSON.parse(content);
+  if (!parsed || typeof parsed !== "object") return [];
+  const obj = parsed as Record<string, unknown>;
+  const servers = serversFromMap(source, obj.mcpServers ?? obj.servers);
+  // Claude Code keeps local-scope servers under projects.<dir>.mcpServers.
+  const projects = (obj.projects ?? {}) as Record<string, { mcpServers?: unknown } | null>;
+  for (const [dir, project] of Object.entries(projects)) {
+    const found = serversFromMap(`${source} (${dir})`, project?.mcpServers);
+    if (activeProjects.includes(dir)) servers.push(...found);
+    // Other projects do not load here: list them only for plaintext secrets, at no token cost.
+    else servers.push(...found.filter((s) => s.plaintextEnvSecrets.length).map((s) => ({ ...s, estimatedTokens: 0 })));
   }
   return servers;
 }
@@ -132,13 +140,21 @@ function parseTomlServers(source: string, content: string): McpServerAudit[] {
   }));
 }
 
-export function auditMcpConfigs(inputs: Array<{ source: string; content: string }>): McpAuditReport {
+export function auditMcpConfigs(
+  inputs: Array<{ source: string; content: string }>,
+  activeProjects: string[] = [],
+): McpAuditReport {
   const servers: McpServerAudit[] = [];
+  const parseErrors: string[] = [];
   for (const { source, content } of inputs) {
     if (source.toLowerCase().endsWith(".toml")) {
       servers.push(...parseTomlServers(source, content));
     } else {
-      servers.push(...parseJsonServers(source, content));
+      try {
+        servers.push(...parseJsonServers(source, content, activeProjects));
+      } catch {
+        parseErrors.push(source);
+      }
     }
   }
   servers.sort((a, b) => b.estimatedTokens - a.estimatedTokens || a.name.localeCompare(b.name));
@@ -147,12 +163,19 @@ export function auditMcpConfigs(inputs: Array<{ source: string; content: string 
     servers,
     totalEstimatedTokens: servers.reduce((sum, s) => sum + s.estimatedTokens, 0),
     secretKeyCount: servers.reduce((sum, s) => sum + s.plaintextEnvSecrets.length, 0),
+    parseErrors,
   };
+}
+
+function parseErrorNote(report: McpAuditReport): string {
+  return report.parseErrors.length ? `Could not parse (not audited): ${report.parseErrors.join(", ")}` : "";
 }
 
 export function formatAsciiReport(report: McpAuditReport): string {
   if (!report.servers.length) {
-    return `LexKurion AI Guard — MCP Audit\nConfigs scanned: ${report.configsScanned}\nNo MCP servers found.`;
+    return [`LexKurion AI Guard — MCP Audit`, `Configs scanned: ${report.configsScanned}`, "No MCP servers found.", parseErrorNote(report)]
+      .filter(Boolean)
+      .join("\n");
   }
   const maxTok = Math.max(...report.servers.map((s) => s.estimatedTokens), 1);
   const lines = [
@@ -168,6 +191,7 @@ export function formatAsciiReport(report: McpAuditReport): string {
       : "";
     lines.push(`${s.name.padEnd(20)} [${bar}] ~${String(s.estimatedTokens).padStart(5)} tok  (${s.source})${alert}`);
   }
+  if (report.parseErrors.length) lines.push(parseErrorNote(report));
   return lines.join("\n");
 }
 
@@ -226,6 +250,7 @@ export function renderWebviewHtml(report: McpAuditReport): string {
 <body>
   <h1>LexKurion AI Guard — MCP Token-Tax Audit</h1>
   <div class="muted">Zero-dependency local scan. Secret values are never echoed.</div>
+  ${report.parseErrors.length ? `<p class="alert">${escapeHtml(parseErrorNote(report))}</p>` : ""}
   <div class="summary">
     <div class="card"><strong>${report.configsScanned}</strong><span>Configs scanned</span></div>
     <div class="card"><strong>${report.servers.length}</strong><span>MCP servers</span></div>

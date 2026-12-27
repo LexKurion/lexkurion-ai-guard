@@ -26,7 +26,7 @@ interface RuleDef {
 const RULES: RuleDef[] = [
   {
     category: "private-key",
-    pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,
+    pattern: /-----BEGIN [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----/g,
     severity: "high",
     label: "Private key block detected (value redacted)",
   },
@@ -57,13 +57,21 @@ const RULES: RuleDef[] = [
   {
     category: "environment-secret",
     pattern:
-      /^\s*(?:export\s+)?[A-Z0-9_]*(?:API[_-]?KEY|SECRET(?:[_-]?(?:ACCESS[_-]?)?KEY)?|TOKEN|PASSWORD|PRIVATE[_-]?KEY|DATABASE_URL)\s*[:=]\s*(?:"(?!your_|changeme|example|<|\$)[^"\n]{6,}"|'(?!your_|changeme|example|<|\$)[^'\n]{6,}'|(?!your_|changeme|example|<|\$)[^\s"'#`]{6,})/gim,
+      /^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:API[_-]?KEY|SECRET(?:[_-]?(?:ACCESS[_-]?)?KEY)?|TOKEN|PASSWORD|PRIVATE[_-]?KEY|DATABASE_URL)\s*[:=]\s*(?:"(?!your_|changeme|example|<|\$)[^"\n]{6,}"|'(?!your_|changeme|example|<|\$)[^'\n]{6,}'|(?!your_|changeme|example|<|\$)[^\s"'#`]{6,})/gim,
+    severity: "high",
+    label: "Hardcoded environment secret detected (value redacted)",
+  },
+  {
+    // Quoted keys (JSON and similar); only quoted values, so numeric settings stay clean.
+    category: "environment-secret",
+    pattern:
+      /["'][A-Z0-9_]*(?:API[_-]?KEY|SECRET(?:[_-]?(?:ACCESS[_-]?)?KEY)?|TOKEN|PASSWORD|PRIVATE[_-]?KEY|DATABASE_URL)["'][ \t]*:[ \t]*(?:"(?!your_|changeme|example|<|\$)[^"\n]{6,}"|'(?!your_|changeme|example|<|\$)[^'\n]{6,}')/gi,
     severity: "high",
     label: "Hardcoded environment secret detected (value redacted)",
   },
   {
     category: "email",
-    pattern: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi,
+    pattern: /\b[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,253}\.[A-Z]{2,}\b/gi,
     severity: "medium",
     label: "Email address detected (PII redacted)",
     pii: true,

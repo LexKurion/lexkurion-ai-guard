@@ -152,7 +152,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   function auditMcp(): void {
     const configs = collectLocalMcpConfigs();
-    const report = auditMcpConfigs(configs);
+    const report = auditMcpConfigs(configs, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.fsPath));
     output.clear();
     output.appendLine(formatAsciiReport(report));
     output.show(true);
