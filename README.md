@@ -9,7 +9,7 @@ Zero-dependency **VS Code**, **Cursor**, and **Open VSX** extension for live red
 - **Install from VS Code Marketplace:** [marketplace.visualstudio.com/items?itemName=lexkurion.lexkurion-ai-guard](https://marketplace.visualstudio.com/items?itemName=lexkurion.lexkurion-ai-guard) (`code --install-extension lexkurion.lexkurion-ai-guard`)
 
 <p align="center">
-  <img src="./assets/demo.svg" width="820" alt="LexKurion AI Guard VS Code and Cursor demo" />
+  <img src="./assets/demo.png" width="820" alt="LexKurion AI Guard VS Code and Cursor demo" />
 </p>
 
 Part of the **[LexKurion Technology](https://lexkurion.com)** open-source suite (`contact@lexkurion.com`).
