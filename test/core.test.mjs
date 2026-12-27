@@ -121,3 +121,42 @@ test("renderWebviewHtml escapes server names and omits raw secrets", () => {
   assert.ok(!html.includes("demo<script>"));
   assert.ok(!html.includes("sk-1234567890abcdef123456"));
 });
+
+test("detects quoted JSON secret keys and encrypted or PGP key headers", () => {
+  const categories = (text) => scanText(text).map((f) => f.category);
+  assert.deepEqual(categories('  "OPENAI_API_KEY": "abcdefgh12345678",'), ["environment-secret"]);
+  assert.deepEqual(categories('{"env":{"API_KEY":"abcdefgh12345678"}}'), ["environment-secret"]);
+  assert.deepEqual(categories("-----BEGIN ENCRYPTED PRIVATE KEY-----"), ["private-key"]);
+  assert.deepEqual(categories("-----BEGIN PGP PRIVATE KEY BLOCK-----"), ["private-key"]);
+});
+
+test("ordinary text and placeholders stay clean", () => {
+  const text = ['token count = 1200', "API_KEY=${API_KEY}", '"API_KEY": "${API_KEY}"', '"max_token": 100000'].join("\n");
+  assert.deepEqual(scanText(text, { includePii: true }), []);
+});
+
+test("stays fast on large blank and dotted input", () => {
+  for (const text of ["\n".repeat(200_000), "a.".repeat(100_000)]) {
+    const start = performance.now();
+    scanText(text, { includePii: true });
+    assert.ok(performance.now() - start < 1500);
+  }
+});
+
+test("MCP audit reports unparseable configs instead of dropping them", () => {
+  const report = auditMcpConfigs([{ source: ".vscode/mcp.json", content: '// c\n{"servers":{}}' }]);
+  assert.deepEqual(report.parseErrors, [".vscode/mcp.json"]);
+  assert.match(formatAsciiReport(report), /Could not parse.*\.vscode\/mcp\.json/);
+  assert.match(renderWebviewHtml(report), /Could not parse/);
+});
+
+test("MCP audit reads per-project servers in ~/.claude.json", () => {
+  const content = JSON.stringify({ projects: {
+    "/here": { mcpServers: { local: { command: "x" } } },
+    "/other": { mcpServers: { leaky: { command: "x", env: { API_KEY: "literal-value-123" } }, quiet: { command: "x" } } },
+  } });
+  const report = auditMcpConfigs([{ source: "~/.claude.json", content }], ["/here"]);
+  assert.deepEqual(report.servers.map((s) => s.name).sort(), ["leaky", "local"]);
+  assert.equal(report.secretKeyCount, 1);
+  assert.equal(report.servers.find((s) => s.name === "leaky").estimatedTokens, 0);
+});
